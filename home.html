@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Product Catalog</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f4f4f4;
+    color: #222;
+    padding: 2rem 1rem;
+  }
+
+  .wrap {
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 1.8rem;
+    margin-bottom: 0.3rem;
+    color: #4a2d8f;
+  }
+
+  .subtitle {
+    text-align: center;
+    color: #666;
+    margin-bottom: 2rem;
+    font-size: 0.95rem;
+  }
+
+  /* Grid of product cards */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+  }
+
+  .product-card {
+    background: #fff;
+    border: 1px solid #ccc;
+    border-top: 4px solid #8a6fd8;
+    border-radius: 6px;
+    padding: 1rem;
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .product-card:hover {
+    border-color: #8a6fd8;
+    box-shadow: 0 2px 6px rgba(74, 45, 143, 0.15);
+  }
+
+  .product-card .category {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    color: #d1665a;
+    font-weight: bold;
+    display: block;
+    margin-bottom: 0.3rem;
+  }
+
+  .product-card h3 {
+    font-size: 1rem;
+    margin-bottom: 0.2rem;
+  }
+
+  .product-card .brand {
+    color: #666;
+    font-size: 0.9rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .product-card .price {
+    font-weight: bold;
+    color: #2f8f6e;
+  }
+
+  /* Detail view */
+  .detail {
+    display: none;
+  }
+  .detail.active {
+    display: block;
+  }
+  .grid-view.hidden {
+    display: none;
+  }
+
+  .back-btn {
+    background: #eee;
+    border: 1px solid #ccc;
+    padding: 0.4rem 0.9rem;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-bottom: 1.2rem;
+    font-size: 0.9rem;
+  }
+
+  .back-btn:hover {
+    background: #e0e0e0;
+  }
+
+  .detail-box {
+    background: #fff;
+    border: 1px solid #ccc;
+    border-top: 4px solid #8a6fd8;
+    border-radius: 6px;
+    padding: 1.5rem;
+  }
+
+  .detail-box h2 {
+    margin-bottom: 0.1rem;
+    color: #4a2d8f;
+  }
+
+  .detail-box .brand {
+    color: #666;
+    margin-bottom: 1rem;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 0.5rem;
+  }
+
+  caption {
+    text-align: left;
+    font-weight: bold;
+    margin-bottom: 0.6rem;
+    color: #4a2d8f;
+  }
+
+  th, td {
+    text-align: left;
+    padding: 0.6rem;
+    border: 1px solid #ddd;
+  }
+
+  thead th {
+    background: #4a2d8f;
+    color: #fff;
+  }
+
+  tbody th {
+    width: 35%;
+    background: #f4f1fb;
+  }
+
+  .price-row td {
+    font-weight: bold;
+    color: #2f8f6e;
+  }
+
+  .cta {
+    margin-top: 1.2rem;
+    background: #4a2d8f;
+    color: #fff;
+    border: none;
+    padding: 0.6rem 1.4rem;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  .cta:hover {
+    background: #3a2270;
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <!-- GRID VIEW -->
+  <section class="grid-view" id="gridView">
+    <h1>Product Catalog</h1>
+    <p class="subtitle">Click a product to view its details</p>
+    <div class="grid" id="productGrid"></div>
+  </section>
+
+  <!-- DETAIL VIEW -->
+  <section class="detail" id="detailView">
+    <button class="back-btn" id="backBtn" type="button">&larr; Back to catalog</button>
+    <div class="detail-box">
+      <h2 id="detailName"></h2>
+      <p class="brand" id="detailBrand"></p>
+
+      <table>
+        <caption>Product Details</caption>
+        <thead>
+          <tr>
+            <th scope="col">Attribute</th>
+            <th scope="col">Detail</th>
+          </tr>
+        </thead>
+        <tbody id="detailTableBody"></tbody>
+      </table>
+
+      <button class="cta" type="button">Add to Cart</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  const products = [
+    {
+      id: "nova-pulse",
+      name: "Nova Pulse Headphones",
+      brand: "Auralight",
+      category: "Audio",
+      price: "₹6,499",
+      spec: {
+        "Model number": "AL-NP240",
+        "Colour options": "Black, Navy, Cream",
+        "Battery life": "38 hours",
+        "Connectivity": "Bluetooth 5.3",
+        "Warranty": "18 months",
+        "Stock status": "In stock"
+      }
+    },
+    {
+      id: "drift-buds",
+      name: "Drift Buds Air",
+      brand: "Auralight",
+      category: "Audio",
+      price: "₹3,299",
+      spec: {
+        "Model number": "AL-DB10",
+        "Colour options": "White, Green",
+        "Battery life": "6 hrs (buds) + 24 hrs (case)",
+        "Connectivity": "Bluetooth 5.2",
+        "Warranty": "12 months",
+        "Stock status": "In stock"
+      }
+    },
+    {
+      id: "orbit-x12",
+      name: "Orbit X12",
+      brand: "Fennel Mobile",
+      category: "Smartphone",
+      price: "₹28,999",
+      spec: {
+        "Model number": "FM-OX12",
+        "Display": "6.5 inch AMOLED, 120Hz",
+        "Storage options": "128GB / 256GB",
+        "Camera": "50MP triple rear, 16MP front",
+        "Battery": "5000mAh, 65W fast charging",
+        "Warranty": "12 months",
+        "Stock status": "In stock"
+      }
+    },
+    {
+      id: "orbit-mini",
+      name: "Orbit Mini",
+      brand: "Fennel Mobile",
+      category: "Smartphone",
+      price: "₹17,499",
+      spec: {
+        "Model number": "FM-OM7",
+        "Display": "5.8 inch LCD, 90Hz",
+        "Storage options": "64GB / 128GB",
+        "Camera": "32MP dual rear, 8MP front",
+        "Battery": "4200mAh, 33W fast charging",
+        "Warranty": "12 months",
+        "Stock status": "Low stock"
+      }
+    },
+    {
+      id: "echo-band",
+      name: "Echo Band 2",
+      brand: "Auralight",
+      category: "Wearable",
+      price: "₹4,199",
+      spec: {
+        "Model number": "AL-EB2",
+        "Colour options": "Charcoal, Coral, Sky",
+        "Battery life": "10 days",
+        "Connectivity": "Bluetooth 5.1, GPS",
+        "Warranty": "12 months",
+        "Stock status": "In stock"
+      }
+    },
+    {
+      id: "loop-speaker",
+      name: "Loop Speaker Mini",
+      brand: "Fennel Audio",
+      category: "Speaker",
+      price: "₹2,199",
+      spec: {
+        "Model number": "FA-LS3",
+        "Colour options": "Orange, Grey, Cream",
+        "Battery life": "14 hours",
+        "Connectivity": "Bluetooth 5.0, USB-C",
+        "Warranty": "9 months",
+        "Stock status": "In stock"
+      }
+    }
+  ];
+
+  const gridEl = document.getElementById("productGrid");
+  const gridView = document.getElementById("gridView");
+  const detailView = document.getElementById("detailView");
+  const backBtn = document.getElementById("backBtn");
+
+  function renderGrid() {
+    gridEl.innerHTML = products.map(p => `
+      <button class="product-card" data-id="${p.id}" type="button">
+        <span class="category">${p.category}</span>
+        <h3>${p.name}</h3>
+        <p class="brand">${p.brand}</p>
+        <p class="price">${p.price}</p>
+      </button>
+    `).join("");
+
+    gridEl.querySelectorAll(".product-card").forEach(card => {
+      card.addEventListener("click", () => showDetail(card.dataset.id));
+    });
+  }
+
+  function showDetail(id) {
+    const p = products.find(item => item.id === id);
+    if (!p) return;
+
+    document.getElementById("detailName").textContent = p.name;
+    document.getElementById("detailBrand").textContent = p.brand + " — " + p.category;
+
+    const rows = [
+      `<tr><th scope="row">Product name</th><td>${p.name}</td></tr>`,
+      `<tr><th scope="row">Brand</th><td>${p.brand}</td></tr>`,
+      `<tr><th scope="row">Category</th><td>${p.category}</td></tr>`
+    ];
+    Object.entries(p.spec).forEach(([label, value]) => {
+      rows.push(`<tr><th scope="row">${label}</th><td>${value}</td></tr>`);
+    });
+    rows.push(`<tr class="price-row"><th scope="row">Price</th><td>${p.price}</td></tr>`);
+
+    document.getElementById("detailTableBody").innerHTML = rows.join("");
+
+    gridView.classList.add("hidden");
+    detailView.classList.add("active");
+  }
+
+  function showGrid() {
+    detailView.classList.remove("active");
+    gridView.classList.remove("hidden");
+  }
+
+  backBtn.addEventListener("click", showGrid);
+
+  renderGrid();
+</script>
+
+</body>
+</html>
